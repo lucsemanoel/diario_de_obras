@@ -64,6 +64,16 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware'
 ]
 
+LOGIN_URL = "login"
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.BasicAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["core.permissions.IsSuperuser"],
+}
+
 CORS_ORIGIN_ALLOW_ALL = True  # Permite todas as origens (não recomendado para produção)
 
 ROOT_URLCONF = "diario_de_obras.urls"

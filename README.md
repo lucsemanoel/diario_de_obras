@@ -17,7 +17,7 @@ The project uses a single `core` app that serves both the web views and the API 
 | Image Upload   | Image per work entry stored in the `media/` directory via Pillow                                     |
 | Work Review    | Dedicated detail page for each work with full image display                                          |
 | REST API       | DRF endpoints for listing, adding, updating, and removing works; the image is read-only              |
-| Login          | Login page that takes superusers to the board (see [Known Limitations](#known-limitations))          |
+| Authentication | Login required on every page and API endpoint; only superusers have access                           |
 
 ---
 
@@ -29,6 +29,14 @@ The project uses a single `core` app that serves both the web views and the API 
 | PUT    | `/api/v1/obras/adicionar/`      | Add a new work      |
 | POST   | `/api/v1/obras/atualizar/<id>/` | Update a work by ID |
 | DELETE | `/api/v1/obras/remover/<id>/`   | Remove a work by ID |
+
+The API requires a superuser, through Basic authentication or the session of whoever logged in on the website:
+
+```bash
+curl -u username http://127.0.0.1:8000/api/v1/obras/listar/
+```
+
+Invalid data returns 400, and an ID that does not exist returns 404.
 
 Example body for adding or updating:
 
@@ -64,6 +72,8 @@ Example body for adding or updating:
 │   ├── models.py              # Obra model (title, description, date, image, status)
 │   ├── forms.py               # ObraForm with date picker and status selector
 │   ├── views.py               # Web views and API endpoints
+│   ├── permissions.py         # Restricts the API to superusers
+│   ├── tests.py               # Access and API tests
 │   ├── serializers.py         # DRF serializer with absolute image URL
 │   └── urls_api.py            # API routes (/api/v1/)
 ├── diario_de_obras/           # Django project config
@@ -159,14 +169,20 @@ Access at `http://127.0.0.1:8000/`
 
 ---
 
+## Tests
+
+```bash
+python manage.py test
+```
+
+The 8 tests cover who can access the pages and the API, adding, updating and removing works, invalid data, IDs that do not exist, and the image address.
+
+---
+
 ## Known Limitations
 
-This is a study project, set up to run on your own computer. Before publishing it:
-
-- **Access control:** the login page exists, but the other pages and the API do not require login yet.
-- **API errors:** invalid data or an ID that does not exist returns error 500 instead of 400 or 404.
-- **Development settings:** `DEBUG` is on, CORS accepts any origin and the `SECRET_KEY` is in the repository.
-- **Tests:** there are no automated tests yet.
+- **Log out:** there is no log out button yet.
+- **Development settings:** `DEBUG` is on, CORS accepts any origin and the `SECRET_KEY` is in the repository. Change all three before publishing the project.
 
 ---
 

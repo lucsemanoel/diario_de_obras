@@ -15,7 +15,7 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 | Upload de Imagem | Imagem por obra armazenada no diretório `media/` via Pillow                             |
 | Revisão de Obra  | Página de detalhe dedicada para cada obra com exibição completa da imagem               |
 | API REST         | Endpoints DRF para listar, adicionar, atualizar e remover obras; a imagem é só leitura   |
-| Login            | Tela de login que leva superusuários ao board (veja [Limitações Conhecidas](#limitações-conhecidas)) |
+| Autenticação     | Login obrigatório em todas as páginas e na API; só superusuários têm acesso             |
 
 ---
 
@@ -27,6 +27,14 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 | PUT    | `/api/v1/obras/adicionar/`      | Adiciona uma nova obra   |
 | POST   | `/api/v1/obras/atualizar/<id>/` | Atualiza uma obra por ID |
 | DELETE | `/api/v1/obras/remover/<id>/`   | Remove uma obra por ID   |
+
+A API exige um superusuário, por autenticação Basic ou pela sessão de quem entrou no site:
+
+```bash
+curl -u usuario http://127.0.0.1:8000/api/v1/obras/listar/
+```
+
+Dados inválidos devolvem 400, e um ID que não existe devolve 404.
 
 Exemplo do que enviar para adicionar ou atualizar:
 
@@ -62,6 +70,8 @@ O `status` aceita `nao-iniciada`, `em-andamento`, `concluida` e `paralisada`.
 │   ├── models.py              # Model Obra (título, descrição, data, imagem, status)
 │   ├── forms.py               # ObraForm com seletor de data e status
 │   ├── views.py               # Views web e endpoints da API
+│   ├── permissions.py         # Restringe a API a superusuários
+│   ├── tests.py               # Testes de acesso e da API
 │   ├── serializers.py         # Serializer DRF com URL absoluta de imagem
 │   └── urls_api.py            # Rotas da API (/api/v1/)
 ├── diario_de_obras/           # Configuração do projeto Django
@@ -157,14 +167,20 @@ Acesse em `http://127.0.0.1:8000/`
 
 ---
 
+## Testes
+
+```bash
+python manage.py test
+```
+
+Os 8 testes cobrem quem pode acessar as páginas e a API, adicionar, atualizar e remover obras, dados inválidos, IDs que não existem e o endereço da imagem.
+
+---
+
 ## Limitações Conhecidas
 
-É um projeto de estudo, preparado para rodar no próprio computador. Antes de publicar:
-
-- **Controle de acesso:** a tela de login existe, mas as outras páginas e a API ainda não exigem login.
-- **Erros da API:** dados inválidos ou um ID que não existe devolvem erro 500, em vez de 400 ou 404.
-- **Configuração de desenvolvimento:** o `DEBUG` está ligado, o CORS aceita qualquer origem e a `SECRET_KEY` está no repositório.
-- **Testes:** ainda não há testes automatizados.
+- **Sair da conta:** ainda não há um botão de sair.
+- **Configuração de desenvolvimento:** o `DEBUG` está ligado, o CORS aceita qualquer origem e a `SECRET_KEY` está no repositório. Troque os três antes de publicar o projeto.
 
 ---
 
