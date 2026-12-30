@@ -1,8 +1,10 @@
 # EngList
 
-Construction work management system built with Django, featuring a Kanban-style board for status tracking, image upload per work entry, and a REST API alongside the traditional web interface.
+Construction work management system built with Django, featuring a Kanban-style board to track status, an image for each work, and a REST API next to the web interface.
 
-The project uses a single `core` app that serves both the web views and the API endpoints under separate URL namespaces — `/` for the Django templates and `/api/v1/` for the DRF endpoints. Image URLs in the API are returned as absolute URIs, making the endpoint ready for external consumption.
+The project uses a single `core` app that serves both the web views and the API endpoints under separate URL namespaces — `/` for the Django templates and `/api/v1/` for the DRF endpoints. Image URLs in the API are returned as absolute URIs, ready to be used by other applications.
+
+> The interface is in Brazilian Portuguese.
 
 ---
 
@@ -14,8 +16,8 @@ The project uses a single `core` app that serves both the web views and the API 
 | Work CRUD      | Create, edit, review, and delete construction works with title, description, date, image, and status |
 | Image Upload   | Image per work entry stored in the `media/` directory via Pillow                                     |
 | Work Review    | Dedicated detail page for each work with full image display                                          |
-| REST API       | DRF endpoints for listing, adding, updating, and removing works                                      |
-| Authentication | Login required — only superusers can access the system                                               |
+| REST API       | DRF endpoints for listing, adding, updating, and removing works; the image is read-only              |
+| Login          | Login page that takes superusers to the board (see [Known Limitations](#known-limitations))          |
 
 ---
 
@@ -28,18 +30,30 @@ The project uses a single `core` app that serves both the web views and the API 
 | POST   | `/api/v1/obras/atualizar/<id>/` | Update a work by ID |
 | DELETE | `/api/v1/obras/remover/<id>/`   | Remove a work by ID |
 
+Example body for adding or updating:
+
+```json
+{
+  "titulo": "Street paving",
+  "descricao": "First block",
+  "data_obra": "2026-07-27",
+  "status": "em-andamento"
+}
+```
+
+`status` accepts `nao-iniciada`, `em-andamento`, `concluida` and `paralisada`.
+
 ---
 
 ## Screenshots
 
-**Login**
-![Login](docs/screenshots/login.png)
+| Kanban board | Register work |
+| --- | --- |
+| ![Kanban board](docs/screenshots/lista.png) | ![Register work](docs/screenshots/cadastro.png) |
 
-**Kanban Board**
-![Kanban Board](docs/screenshots/lista.png)
-
-**Register Work**
-![Register Work](docs/screenshots/cadastro.png)
+| Login |
+| --- |
+| ![Login](docs/screenshots/login.png) |
 
 ---
 
@@ -78,8 +92,8 @@ The project uses a single `core` app that serves both the web views and the API 
 
 **Backend**
 
-- Python
-- Django 5.1
+- Python 3.12 or newer
+- Django 6.0
 - Django REST Framework 3.17
 - django-cors-headers 4.9
 - Pillow 12.3
@@ -101,7 +115,7 @@ The project uses a single `core` app that serves both the web views and the API 
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/luccaszzzz/diario_de_obras.git
+git clone https://github.com/lucsemanoel/diario_de_obras.git
 cd diario_de_obras
 ```
 
@@ -110,7 +124,7 @@ cd diario_de_obras
 ```bash
 python -m venv venv
 # Windows
-.\venv\Scripts\Activate
+.\venv\Scripts\Activate.ps1
 # Linux/Mac
 source venv/bin/activate
 ```
@@ -141,7 +155,18 @@ python manage.py runserver
 
 Access at `http://127.0.0.1:8000/`
 
-> Login requires a superuser account. Use the credentials created in step 5.
+> The login page only takes superusers to the board. Use the credentials created in step 5.
+
+---
+
+## Known Limitations
+
+This is a study project, set up to run on your own computer. Before publishing it:
+
+- **Access control:** the login page exists, but the other pages and the API do not require login yet.
+- **API errors:** invalid data or an ID that does not exist returns error 500 instead of 400 or 404.
+- **Development settings:** `DEBUG` is on, CORS accepts any origin and the `SECRET_KEY` is in the repository.
+- **Tests:** there are no automated tests yet.
 
 ---
 

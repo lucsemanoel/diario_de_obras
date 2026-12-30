@@ -1,8 +1,8 @@
 # EngList
 
-Sistema de gerenciamento de obras construído com Django, com um board estilo Kanban para acompanhamento de status, upload de imagem por obra e uma API REST disponível junto à interface web tradicional.
+Sistema de gerenciamento de obras construído com Django, com um board estilo Kanban para acompanhar o status, uma imagem para cada obra e uma API REST ao lado da interface web.
 
-O projeto usa um único app `core` que serve tanto as views web quanto os endpoints da API em namespaces de URL separados — `/` para os templates Django e `/api/v1/` para os endpoints DRF. As URLs de imagem na API são retornadas como URIs absolutas, deixando o endpoint pronto para consumo externo.
+O projeto usa um único app `core` que serve tanto as views web quanto os endpoints da API em namespaces de URL separados — `/` para os templates Django e `/api/v1/` para os endpoints DRF. As URLs de imagem na API são retornadas como URIs absolutas, prontas para o uso por outras aplicações.
 
 ---
 
@@ -14,8 +14,8 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 | CRUD de Obras    | Cadastrar, editar, revisar e excluir obras com título, descrição, data, imagem e status |
 | Upload de Imagem | Imagem por obra armazenada no diretório `media/` via Pillow                             |
 | Revisão de Obra  | Página de detalhe dedicada para cada obra com exibição completa da imagem               |
-| API REST         | Endpoints DRF para listar, adicionar, atualizar e remover obras                         |
-| Autenticação     | Login obrigatório — apenas superusuários têm acesso ao sistema                          |
+| API REST         | Endpoints DRF para listar, adicionar, atualizar e remover obras; a imagem é só leitura   |
+| Login            | Tela de login que leva superusuários ao board (veja [Limitações Conhecidas](#limitações-conhecidas)) |
 
 ---
 
@@ -28,18 +28,30 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 | POST   | `/api/v1/obras/atualizar/<id>/` | Atualiza uma obra por ID |
 | DELETE | `/api/v1/obras/remover/<id>/`   | Remove uma obra por ID   |
 
+Exemplo do que enviar para adicionar ou atualizar:
+
+```json
+{
+  "titulo": "Calçamento da rua",
+  "descricao": "Primeiro quarteirão",
+  "data_obra": "2026-07-27",
+  "status": "em-andamento"
+}
+```
+
+O `status` aceita `nao-iniciada`, `em-andamento`, `concluida` e `paralisada`.
+
 ---
 
 ## Screenshots
 
-**Login**
-![Login](docs/screenshots/login.png)
+| Board Kanban | Cadastrar obra |
+| --- | --- |
+| ![Board Kanban](docs/screenshots/lista.png) | ![Cadastrar obra](docs/screenshots/cadastro.png) |
 
-**Board Kanban**
-![Board Kanban](docs/screenshots/lista.png)
-
-**Cadastrar Obra**
-![Cadastrar Obra](docs/screenshots/cadastro.png)
+| Login |
+| --- |
+| ![Login](docs/screenshots/login.png) |
 
 ---
 
@@ -78,8 +90,8 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 
 **Backend**
 
-- Python
-- Django 5.1
+- Python 3.12 ou mais novo
+- Django 6.0
 - Django REST Framework 3.17
 - django-cors-headers 4.9
 - Pillow 12.3
@@ -101,7 +113,7 @@ O projeto usa um único app `core` que serve tanto as views web quanto os endpoi
 **1. Clonar o repositório**
 
 ```bash
-git clone https://github.com/luccaszzzz/diario_de_obras.git
+git clone https://github.com/lucsemanoel/diario_de_obras.git
 cd diario_de_obras
 ```
 
@@ -141,7 +153,18 @@ python manage.py runserver
 
 Acesse em `http://127.0.0.1:8000/`
 
-> O login requer uma conta de superusuário. Use as credenciais criadas no passo 5.
+> A tela de login só leva superusuários ao board. Use as credenciais criadas no passo 5.
+
+---
+
+## Limitações Conhecidas
+
+É um projeto de estudo, preparado para rodar no próprio computador. Antes de publicar:
+
+- **Controle de acesso:** a tela de login existe, mas as outras páginas e a API ainda não exigem login.
+- **Erros da API:** dados inválidos ou um ID que não existe devolvem erro 500, em vez de 400 ou 404.
+- **Configuração de desenvolvimento:** o `DEBUG` está ligado, o CORS aceita qualquer origem e a `SECRET_KEY` está no repositório.
+- **Testes:** ainda não há testes automatizados.
 
 ---
 
